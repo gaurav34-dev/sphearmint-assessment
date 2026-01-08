@@ -1,0 +1,79 @@
+import { useState } from "react";
+
+// Sample product list (static data)
+const PRODUCTS = [
+  { id: 1, name: "iPhone 12", price: 450, category: "phone" },
+  { id: 2, name: "Samsung Galaxy S21", price: 400, category: "phone" },
+  { id: 3, name: "Google Pixel 7", price: 480, category: "phone" },
+  { id: 4, name: "MacBook Air M1", price: 900, category: "laptop" },
+  { id: 5, name: "Dell Inspiron", price: 650, category: "laptop" },
+];
+
+// Simple mock AI recommendation logic (FREE – no API)
+function mockAIRecommend(userInput, products) {
+  const input = userInput.toLowerCase();
+
+  let maxPrice = Infinity;
+  const priceMatch = input.match(/under \$(\d+)/);
+  if (priceMatch) {
+    maxPrice = Number(priceMatch[1]);
+  }
+
+  let category = null;
+  if (input.includes("phone")) category = "phone";
+  if (input.includes("laptop")) category = "laptop";
+
+  return products.filter((p) => {
+    const priceOk = p.price <= maxPrice;
+    const categoryOk = category ? p.category === category : true;
+    return priceOk && categoryOk;
+  });
+}
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const getRecommendations = async () => {
+    setLoading(true);
+
+    // Simulate AI thinking delay
+    setTimeout(() => {
+      const result = mockAIRecommend(query, PRODUCTS);
+      setRecommendations(result);
+      setLoading(false);
+    }, 600);
+  };
+
+  return (
+    <div className="p-6 max-w-xl mx-auto">
+      <h1 className="text-2xl font-bold mb-4">AI Product Recommendation (Mock AI)</h1>
+
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="e.g. I want a phone under $500"
+        className="border p-2 w-full rounded"
+      />
+
+      <button
+        onClick={getRecommendations}
+        className="bg-black text-white px-4 py-2 rounded mt-3"
+      >
+        {loading ? "Finding..." : "Get Recommendations"}
+      </button>
+
+      <div className="mt-6">
+        <h2 className="font-semibold mb-2">Recommended Products</h2>
+        {recommendations.length === 0 && !loading && <p>No recommendations yet.</p>}
+        {recommendations.map((p) => (
+          <div key={p.id} className="border p-2 mb-2 rounded">
+            <p className="font-medium">{p.name}</p>
+            <p>${p.price}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
